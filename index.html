@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meals &amp; Water</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#f2f6f5; color:#172c2a; font:1.125rem/1.5 system-ui,sans-serif }
+main { max-width:48rem; margin:auto; padding:2rem 1rem }
+h1 { font-size:clamp(2.4rem,7vw,3.6rem); line-height:1.1; margin:0 0 .5rem; letter-spacing:-.04em }
+h2 { font-size:1.65rem; margin:0 }
+p { margin:.35rem 0 1rem }
+#date { color:#355652; font-weight:650 }
+section { background:white; border:1px solid #c3d4cf; border-radius:1.25rem; padding:clamp(1rem,4vw,1.75rem); margin:1.25rem 0 }
+.water { background:#e8f4fc; border-color:#afcfe4 }
+button { font:inherit; font-weight:700; min-height:3.5rem; border:2px solid #346054; border-radius:.7rem; cursor:pointer; padding:.6rem 1rem; background:white; color:#173d33 }
+button:focus-visible { outline:3px solid #a44400; outline-offset:4px }
+button:disabled { opacity:.55; cursor:default }
+.meals { display:grid; gap:.65rem }
+.meals button { display:flex; align-items:center; justify-content:space-between; gap:.5rem; text-align:left; flex-wrap:wrap }
+.meals button[aria-pressed=true] { background:#d6f1e3 }
+.meals span { font-weight:500 }
+.water button { border-color:#235681; color:#143b60 }
+.water #add { background:#124674; color:white }
+.actions { display:flex; gap:.7rem; flex-wrap:wrap }
+#count { font-size:1.85rem; font-weight:750 }
+small { font-size:1rem }
+
+details { border:1px solid #b8cec6; border-radius:.8rem; padding:.65rem 1rem; margin-bottom:.65rem }
+summary { cursor:pointer; font-weight:750; padding:.4rem 0 }
+.meal-content { padding:.6rem 0 }
+fieldset { border:0; padding:0; margin:0 0 .8rem }
+legend { font-weight:700 }
+.choices { display:flex; gap:.4rem; flex-wrap:wrap }
+label.food { display:inline-flex; align-items:center; gap:.4rem; border:1px solid #b8cec6; border-radius:.5rem; padding:.4rem .65rem; min-height:44px; cursor:pointer }
+input { width:1.2rem; height:1.2rem; accent-color:#235d4e }
+select { display:block; width:100%; max-width:26rem; font:inherit; min-height:3.5rem; border:2px solid #235681; border-radius:.75rem; margin:.35rem 0 .85rem; padding:.5rem; background:white; color:#143b60 }
+.tip { padding:.8rem 1rem; margin:1rem 0 0; background:#eef6f1; border-radius:.7rem }
+.water .tip { background:#f5fbff }
+#breakdown:empty { display:none }
+:focus-visible { outline:3px solid #a44400; outline-offset:3px }
+
+body {background:#edf3f0;color:#16362f}
+.brandbar {background:#fff;border-bottom:1px solid #cbdad3}
+.brand-inner {max-width:72rem;margin:auto;padding:.85rem clamp(1rem,4vw,2rem);display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+.brand {display:flex;align-items:center;gap:.6rem;font-weight:800}
+.brand-icon,.tile-icon {display:inline-grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:.8rem;background:#e2f3eb;font-size:1.3rem}
+nav {display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+a {color:#20534c;text-underline-offset:.18em;font-weight:650}
+main {max-width:72rem;padding:1.5rem clamp(1rem,4vw,2rem) 2.5rem}
+.hero {position:relative;overflow:hidden;display:grid;grid-template-columns:1.6fr 1fr;gap:1.25rem;align-items:end;color:#fff;background:#133d34;border-radius:1.5rem;padding:clamp(1.3rem,4vw,2.6rem)}
+.hero::before {content:"";position:absolute;width:28rem;height:28rem;border:1px solid #8fc9ab55;border-radius:50%;right:-8rem;top:-15rem;box-shadow:0 0 0 2.5rem #8fc9ab10,0 0 0 5rem #8fc9ab10;pointer-events:none}
+.hero > * {position:relative}
+.hero h1 {font-size:clamp(2.7rem,6vw,4.9rem);line-height:1;letter-spacing:-.055em;margin:.55rem 0 .7rem}
+.hero p {margin:0;color:#ddf1e6}
+#date {color:#d7f1e4}
+.stats {display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+.stat {background:#255548;border:1px solid #699d89;border-radius:1rem;padding:.8rem 1rem}
+.stat strong {display:block;font-size:1.85rem;line-height:1.2}
+.stat span {font-size:1rem;color:#e2f2eb}
+.dashboard {display:grid;grid-template-columns:1.2fr 1fr;gap:1rem;align-items:start;margin:1rem 0}
+section {margin:0;box-shadow:0 4px 15px #16362f0b}
+.water {background:#f3f9ff}
+.section-heading {display:flex;align-items:center;gap:.65rem;margin-bottom:.45rem}
+.water .tile-icon {background:#deeffe}
+details {background:#f6faf7}
+details[open] {background:white;border-color:#91b3a5}
+summary {min-height:2.75rem}
+summary span {color:#3d655b;font-weight:600;font-size:1rem}
+label.food:has(input:checked) {background:#e0f2e7;border-color:#46866c}
+.meal-content button {background:#205545;border-color:#205545;color:#fff;width:100%}
+.meal-content button.logged {background:#e0f2e7;color:#205545}
+#count {margin:.8rem 0 .25rem}
+#breakdown {margin:.3rem 0;padding-left:1.4rem}
+.plate-guide {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1.1rem}
+.plate-picture {width:7.5rem;aspect-ratio:1;border:.42rem solid white;box-shadow:0 0 0 1px #93aaa2;border-radius:50%;background:conic-gradient(#e7b96e 0 25%,#b7b0e4 25% 50%,#8ac8a2 50%);position:relative}
+.plate-picture::after {content:"½";position:absolute;left:15%;top:34%;font-size:1.6rem;font-weight:800}
+.plate-guide p {margin:.25rem 0 0}
+footer {margin-top:1.15rem;color:#416358}
+@media(max-width:740px){.dashboard,.hero {grid-template-columns:1fr}.hero {align-items:start}.stats {max-width:25rem}}
+@media(max-width:420px){.plate-picture{width:4.5rem}.plate-picture::after{font-size:1rem}.stat{padding:.7rem}.hero h1{font-size:2.7rem}}
+
+.goals {margin:1rem 0;padding:1.25rem 1.5rem}
+.goal-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem}
+.goal {background:#f3f8f5;border:1px solid #c3d4cf;border-radius:.9rem;padding:1rem}
+.goal h3 {margin:0;font-size:1.2rem}
+.goal p {margin:.35rem 0}
+.goal label {display:block;margin:.65rem 0 .25rem;font-weight:650}
+.goal input {width:6.5rem;height:3.5rem;padding:.4rem .65rem;border:2px solid #346054;border-radius:.7rem;font:inherit;background:white;color:#16362f}
+.goal-status {font-weight:750;color:#654715}
+.goal-status[data-achieved="true"] {color:#175b39}
+
+.history {margin:1rem 0}
+.history-controls {display:flex;align-items:end;gap:.65rem;flex-wrap:wrap}
+.history label {display:block;font-weight:700}
+.history input {display:block;margin:.3rem 0 0;width:12rem;min-height:3.5rem;height:auto;padding:.5rem;border:2px solid #346054;border-radius:.7rem;background:white;color:#16362f;font:inherit}
+.history #save-day {background:#205545;color:white}
+.history #storage {display:block;margin-top:.7rem}
+
+.name-form {margin-top:.85rem}
+.name-form label {display:block;font-weight:700;margin-bottom:.3rem}
+.name-form input {width:min(100%,18rem);min-height:3.5rem;height:auto;border:2px solid #346054;border-radius:.7rem;padding:.5rem .7rem;font:inherit;color:#16362f}
+.name-form .actions {align-items:start}
+#log-name {font-weight:750;overflow-wrap:anywhere}
+.hero .name-form button {border-color:#a4ccbb;background:#e2f3eb}
+#name-status:not(:empty) {display:block;margin-top:.45rem;color:#ddf1e6}
+
+#meal-celebration:not(:empty) {margin-top:.8rem;padding:.75rem .9rem;border:1px solid #7db699;border-radius:.75rem;background:#ddf3e6;color:#164832;font-weight:750}
+
+.meal-content .balance-check {margin-top:.5rem;background:white;color:#205545}
+.balance-result:not(:empty) {margin:.65rem 0 0;padding:.65rem .8rem;background:#eef6f1;border-radius:.65rem}
+
+:root {color-scheme:dark;--ink:#f5f7ff;--muted:#c0c9dc;--line:#465571;--panel:#182338;--mint:#9af0cf;--blue:#add9ff}
+html {scroll-padding-top:1rem}
+body {background:#0e1728;color:var(--ink)}
+main,.brand-inner {max-width:64rem}
+.brandbar {background:#101c30;border-color:var(--line)}
+.brand-icon,.tile-icon {background:#203e44;color:var(--mint)}
+nav a, a {color:var(--blue)}
+.hero {background:linear-gradient(128deg,#1c314b,#202542);align-items:start;border:1px solid var(--line)}
+.hero::before {display:none}
+.hero h1 {font-size:clamp(2.45rem,6vw,4rem)}
+.hero p,#date,#name-status:not(:empty),footer {color:var(--muted)}
+.stats {grid-template-columns:1fr;max-width:none}
+.stat {background:#121d31;border-color:var(--line)}
+.stat span {color:var(--muted)}
+.stat-label {display:flex;align-items:baseline;justify-content:space-between;gap:.55rem;flex-wrap:wrap}
+.stat strong {font-size:1.4rem}
+progress {display:block;width:100%;height:.65rem;margin:.55rem 0 .15rem;accent-color:var(--mint);border:0;border-radius:1rem;overflow:hidden;background:#39475e}
+progress::-webkit-progress-bar {background:#39475e}
+progress::-webkit-progress-value {background:var(--mint)}
+progress::-moz-progress-bar {background:var(--mint)}
+#drink-progress {accent-color:var(--blue)}
+#drink-progress::-webkit-progress-value {background:var(--blue)}
+#drink-progress::-moz-progress-bar {background:var(--blue)}
+section,.water {background:var(--panel);border-color:var(--line)}
+.water .tile-icon {background:#233e5a}
+details,details[open],.goal {background:#202e46;border-color:var(--line)}
+summary span {color:var(--muted)}
+label.food {border-color:#657590}
+label.food:has(input:checked) {background:#254b46;border-color:var(--mint)}
+input {accent-color:var(--mint)}
+button,.water button,.meal-content .balance-check {background:#263651;color:var(--ink);border-color:#7182a3}
+.meal-content button,.history #save-day,.hero .name-form button {background:var(--mint);border-color:var(--mint);color:#142c26}
+.meal-content button.logged {background:#244640;color:var(--mint);border-color:#76b9a5}
+.water #add {background:var(--blue);color:#142b48;border-color:var(--blue)}
+select,.goal input,.history input,.name-form input {background:#111d30;color:var(--ink);border-color:#7182a3}
+.goal-status {color:#ffda98}
+.goal-status[data-achieved="true"] {color:var(--mint)}
+.tip,.water .tip,.balance-result:not(:empty) {background:#24354f;color:var(--ink)}
+.plate-picture {border-color:#f5f7ff;color:#102035}
+button:focus-visible,:focus-visible {outline-color:#ffd594}
+@media(max-width:740px){.stats {grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.stats {grid-template-columns:1fr}}
+[hidden] {display:none !important}
+
+.nutrition-note {padding:.65rem 0 0;font-size:1rem}
+.nutrition-note a {color:var(--blue)}
+.nutrient-label {display:grid;gap:.05rem}
+.nutrient-label small {font-size:.9rem;color:var(--muted)}
+.meal-nutrition {margin:.3rem 0 .8rem;font-weight:700;color:var(--mint)}
+
+:root {color-scheme:light;--ink:#302445;--muted:#514468;--line:#d5bfdc;--panel:#fffdfd;--mint:#256353;--blue:#284b86}
+body {background:#faf1fc}
+.brandbar {background:#fff9ff}
+.brand-icon,.tile-icon,.water .tile-icon {background:#e8dcfa;color:#533780}
+.hero {background:linear-gradient(120deg,#f8dced,#e9e0fa 55%,#dbedfb);color:var(--ink);background-image:linear-gradient(90deg,#f4a8bf,#fac78f,#f4dd8b,#a5d8bf,#a7c9ee,#c7aceb),linear-gradient(120deg,#f8dced,#e9e0fa 55%,#dbedfb);background-size:100% .45rem,100% 100%;background-repeat:no-repeat}
+.stat {background:#fff9ff}
+section {box-shadow:0 .25rem .85rem #56327810}
+.water {background:#f0f8ff}
+details,details[open],.goal {background:#f8effc}
+label.food {background:#fff;border-color:#967db0}
+label.food:has(input:checked) {background:#f0e1fa;border-color:#765498}
+button,.water button,.meal-content .balance-check {background:#f3e8fa;color:#422665;border-color:#8768a5}
+.meal-content button,.history #save-day,.hero .name-form button {background:#613888;color:white;border-color:#613888}
+.meal-content button.logged {background:#e1f1eb;color:#185240;border-color:#46806d}
+.water #add {background:#2c568b;color:white;border-color:#2c568b}
+select,.goal input,.history input,.name-form input {background:#fff;color:var(--ink);border-color:#8768a5}
+.goal-status {color:#804411}
+.tip,.water .tip,.balance-result:not(:empty) {background:#eee4f8;color:var(--ink)}
+button:focus-visible,:focus-visible {outline-color:#7c3fa0}
+progress,progress::-webkit-progress-bar {background:#e9dfec}
+.food-choice {max-width:100%}
+.portion {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.25rem 0 .5rem;font-size:1rem}
+.portion select {width:auto;min-height:2.75rem;margin:0}
+
+.reminders {margin:1rem 0}
+.reminder-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.85rem;margin-bottom:1rem}
+.reminder-grid label {font-weight:700}
+.reminder-grid input {display:block;width:100%;height:3rem;margin-top:.25rem;padding:.4rem .6rem;border:2px solid #8768a5;border-radius:.6rem;background:white;color:#302445;font:inherit}
+#reminder-banner {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;position:sticky;top:.5rem;z-index:2;margin:0 0 1rem;padding:1rem;border:2px solid #613888;border-radius:.8rem;background:#f8e8fc;color:#302445;font-weight:750}
+
+.reminder-link {display:inline-flex;align-items:center;min-height:2.75rem;padding:.35rem .8rem;border-radius:.65rem;background:#613888;color:white;text-decoration:none}
+.reminders {border:2px solid #a780bb}
+.hero .group-credit {font-weight:750;color:#613888;margin:0 0 .6rem}
+</style>
+</head>
+<body>
+<header class="brandbar"><div class="brand-inner">
+<div class="brand"><span class="brand-icon" aria-hidden="true">☘</span> Meals &amp; Water</div>
+<nav aria-label="On this page"><a class="reminder-link" href="#reminder-title">🔔 Reminders</a><a href="#meals-title">Meals</a><a href="#water-title">Drinks</a><a href="#goals-title">Goals</a><a href="#history-title">Saved days</a><a href="#plate-title">Plate guide</a></nav>
+</div></header>
+<main>
+<div id="reminder-banner" hidden><div id="reminder-alert" role="alert"></div><button type="button" id="dismiss-reminder">Dismiss reminder</button></div>
+<header class="hero">
+<div><p class="group-credit">A little effort from the Carebears Group</p><p id="date"></p><p id="log-name" hidden></p><h1>Daily diary</h1><p>Track meals and drinks for the selected date.</p>
+<form class="name-form" id="name-form">
+<label for="tracker-name">Your name (optional)</label>
+<div class="actions">
+<input id="tracker-name" type="text" maxlength="80" autocomplete="given-name">
+<button type="submit">Save name</button>
+</div>
+<small id="name-status" role="status"></small>
+</form></div>
+<div class="stats" aria-label="Totals for the selected date">
+<div class="stat"><div class="stat-label"><span>Meals logged</span><strong id="meal-total">0 of 3</strong></div><progress id="meal-progress" max="3" value="0" aria-label="Meal goal progress"></progress></div>
+<div class="stat"><div class="stat-label"><span>Glasses logged</span><strong id="drink-total">0</strong></div><progress id="drink-progress" max="1" value="0" aria-label="Drink goal progress" hidden></progress></div>
+<div class="stat"><div class="stat-label"><span>Calories from logged meals</span><strong id="calorie-total">0 kcal</strong></div></div>
+<div class="stat"><div class="stat-label"><span>Protein from logged meals</span><strong id="protein-total">0 g</strong></div></div>
+<p class="nutrition-note">Estimates use the serving sizes and amounts you choose. Drinks and “Other” foods are excluded. <a href="https://www.ars.usda.gov/is/np/NutritiveValueofFoods/NutritiveValueofFoods.pdf">USDA food values</a></p>
+</div>
+</header>
+
+<section class="reminders" aria-labelledby="reminder-title">
+<h2 id="reminder-title">Daily reminders</h2>
+<p>Choose a time for each reminder you want. Keep this page open and tap <strong>Enable sound &amp; test</strong> each time you reopen it.</p>
+<form id="reminder-form">
+<div class="reminder-grid">
+<label for="remind-breakfast">Breakfast<input type="time" id="remind-breakfast"></label>
+<label for="remind-lunch">Lunch<input type="time" id="remind-lunch"></label>
+<label for="remind-dinner">Dinner<input type="time" id="remind-dinner"></label>
+<label for="remind-water">Water break<input type="time" id="remind-water"></label>
+</div>
+<div class="actions">
+<button type="submit">Save reminders</button>
+<button type="button" id="test-reminder">Enable sound &amp; test</button>
+
+</div>
+</form>
+<p id="reminder-status" role="status"></p>
+</section>
+<div class="dashboard">
+<section aria-labelledby="meals-title">
+<div class="section-heading"><span class="tile-icon" aria-hidden="true">🍽</span><h2 id="meals-title">Log a meal</h2></div>
+<p>Open a meal and select the foods you ate.</p>
+<div id="meals"></div>
+
+</section>
+<section class="water" aria-labelledby="water-title">
+<div class="section-heading"><span class="tile-icon" aria-hidden="true">💧</span><h2 id="water-title">Log a drink</h2></div>
+<p>Choose what you drank, then add one glass.</p>
+<label for="drink"><strong>Drink type</strong></label>
+<select id="drink">
+<option>Plain water</option>
+<option>DIY fruit-infused water</option>
+<option>Coconut water</option>
+<option>Electrolyte drink</option>
+<option>Milk or fortified soy beverage</option>
+<option>Tea</option>
+<option>Other drink</option>
+</select>
+<div class="actions">
+<button type="button" id="add">Add 1 glass</button>
+<button type="button" id="remove" disabled>Undo last drink</button>
+</div>
+<p id="count" aria-live="polite">0 glasses logged</p>
+<ul id="breakdown" aria-label="Glasses by drink type"></ul>
+<p class="tip"><strong>Make fruit-infused water</strong><br>Add washed lemon slices, cucumber, or berries to a glass of cold water.</p>
+</section>
+</div>
+<section class="goals" aria-labelledby="goals-title">
+<h2 id="goals-title">Daily goals</h2>
+<p id="goal-hint">Choose a drink goal that fits your routine or the plan your healthcare provider gave you.</p>
+<div class="goal-grid">
+<div class="goal">
+<h3>Meals</h3>
+<p>Log breakfast, lunch, and dinner.</p>
+<p class="goal-status" id="meal-goal-status" aria-live="polite">Pending</p>
+<div id="meal-celebration" role="status"></div>
+</div>
+<div class="goal">
+<h3>Drinks</h3>
+<p class="goal-status" id="drink-goal-status" aria-live="polite">Set a goal to get started</p>
+<form id="goal-form">
+<label for="drink-goal">Daily goal in glasses</label>
+<input type="number" id="drink-goal" min="1" step="1" inputmode="numeric" aria-describedby="goal-hint" required>
+<button type="submit">Save goal</button>
+</form>
+</div>
+</div>
+</section>
+<section class="history" aria-labelledby="history-title">
+<h2 id="history-title">Save or view a day</h2>
+<p>Pick a date to see its entries. Changes save automatically in this browser.</p>
+<div class="history-controls">
+<label for="log-date">Log date<input id="log-date" type="date"></label>
+<button type="button" id="go-today">Today</button>
+<button type="button" id="save-day">Save day</button>
+</div>
+
+<small id="storage" role="status"></small>
+</section>
+
+<section class="plate-guide" aria-labelledby="plate-title">
+<div class="plate-picture" aria-hidden="true"></div>
+<div><h2 id="plate-title">Build a balanced plate</h2>
+<p><strong>½</strong> vegetables and fruit · <strong>¼</strong> whole grains · <strong>¼</strong> protein foods</p>
+<p><a href="https://www.canada.ca/en/health-canada/services/food-guide/eating-support/cooking/make-healthy-meals-plate.html">Canada’s Food Guide</a></p></div>
+</section>
+
+</main>
+<script>
+const menu = {
+  Breakfast: [['Eggs', 'Plain yogurt', 'Peanut butter'], ['Oatmeal', 'Whole-grain toast'], ['Berries', 'Banana', 'Tomatoes']],
+  Lunch: [['Chicken', 'Tuna', 'Lentils'], ['Whole-grain bread', 'Brown rice'], ['Salad', 'Carrots', 'Apple']],
+  Dinner: [['Fish', 'Tofu', 'Beans'], ['Brown rice', 'Whole-wheat pasta'], ['Broccoli', 'Green beans', 'Orange']]
+};
+// Approximate calories and grams of protein for the example serving shown.
+const nutrition = {
+  Eggs: ['1 large boiled egg', 78, 6.3],
+  'Plain yogurt': ['½ cup plain whole-milk yogurt', 75, 4.3],
+  'Peanut butter': ['1 tbsp', 95, 3.6],
+  Oatmeal: ['½ cup cooked', 83, 3],
+  'Whole-grain toast': ['1 slice whole-wheat bread', 80, 4],
+  Berries: ['½ cup blueberries', 42, 0.5],
+  Banana: ['1 medium', 105, 1.3],
+  Tomatoes: ['1 medium', 22, 1.1],
+  Chicken: ['85 g roasted chicken breast', 140, 26],
+  Tuna: ['85 g canned in water, drained', 99, 22],
+  Lentils: ['½ cup cooked', 115, 9],
+  'Whole-grain bread': ['1 slice whole-wheat bread', 80, 4],
+  'Brown rice': ['½ cup cooked', 108, 2.5],
+  Salad: ['1 cup shredded romaine, plain', 8, 0.6],
+  Carrots: ['1 medium raw', 25, 0.6],
+  Apple: ['1 medium', 95, 0.5],
+  Fish: ['85 g cooked salmon', 175, 19],
+  Tofu: ['85 g firm tofu', 122, 14.7],
+  Beans: ['½ cup cooked black beans', 114, 7.6],
+  'Whole-wheat pasta': ['½ cup cooked', 87, 3.7],
+  Broccoli: ['½ cup cooked', 27, 1.9],
+  'Green beans': ['½ cup cooked', 22, 1.2],
+  Orange: ['1 medium', 62, 1.2]
+};
+
+function addNutrition(total, selected, portions) {
+  for (const choice of selected) {
+    const food = choice.slice(choice.indexOf(': ') + 2);
+    const values = nutrition[food];
+    if (values) {
+      const amount = portions[choice] || 1;
+      total.calories += values[1] * amount;
+      total.protein += values[2] * amount;
+    }
+  }
+}
+
+function proteinLabel(grams) {
+  return Number(grams.toFixed(1)) + ' g';
+}
+
+const groups = ['Protein foods', 'Whole grains', 'Vegetables and fruit'];
+const select = id => document.getElementById(id);
+const drink = select('drink');
+const mealList = select('meals');
+const remove = select('remove');
+let day;
+let selectedDate = "";
+let entries;
+let drinkGoal = 0;
+try {
+  const savedGoal = Number(localStorage.getItem('meals-water:drink-goal'));
+  if (Number.isSafeInteger(savedGoal) && savedGoal > 0) {
+    drinkGoal = savedGoal;
+    select('drink-goal').value = savedGoal;
+  }
+} catch {
+  select('storage').textContent = 'This browser could not load the saved drink goal.';
+}
+
+function showGoal(id, count, target, unit) {
+  const status = select(id);
+  const achieved = target > 0 && count >= target;
+  status.dataset.achieved = achieved;
+  status.textContent = target
+    ? (achieved ? '✓ Achieved' : 'Pending') + ' · ' + count + ' of ' + target + ' ' + unit
+    : 'Set a goal to get started';
+}
+
+for (const [name, choices] of Object.entries(menu)) {
+  const meal = name.toLowerCase();
+  const panel = document.createElement('details');
+  panel.dataset.meal = meal;
+  panel.open = meal === 'breakfast';
+  panel.innerHTML = '<summary>' + name + ' <span></span></summary><div class="meal-content">' +
+    choices.map((foods, index) => '<fieldset><legend>' + groups[index] + '</legend><div class="choices">' +
+      [...foods, 'Other'].map(food => '<div class="food-choice"><label class="food"><input type="checkbox" value="' +
+        groups[index] + ': ' + food + '" aria-label="' + food + '"' +
+        (nutrition[food] ? ' aria-describedby="' + meal + '-serving-' + index + '-' + foods.indexOf(food) + '"' : '') +
+        '><span class="nutrient-label">' + food +
+        (nutrition[food] ? '<small id="' + meal + '-serving-' + index + '-' + foods.indexOf(food) + '">' +
+          nutrition[food][0] + '</small>' : '') + '</span></label>' +
+        (nutrition[food] ? '<label class="portion" hidden>Servings <select aria-label="Servings of ' + food + '">' +
+          [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 9, 10].map(amount =>
+            '<option value="' + amount + '">' + amount + '</option>').join('') + '</select></label>' : '') +
+        '</div>').join('') + '</div></fieldset>').join('') +
+    '<p class="meal-nutrition" aria-live="polite"></p>' +
+    '<button type="button"></button>' +
+    '<button type="button" class="balance-check">Check meal balance</button>' +
+    '<p class="balance-result" role="status"></p></div>';
+  panel.addEventListener('change', () => {
+    const foods = Array.from(panel.querySelectorAll('input:checked'), input => input.value);
+    const portions = {};
+    for (const input of panel.querySelectorAll('input:checked')) {
+      const amount = input.closest('.food-choice').querySelector('select');
+      if (amount) portions[input.value] = Number(amount.value);
+    }
+    update(() => {
+      entries.foods[meal] = foods;
+      entries.portions ??= {};
+      entries.portions[meal] = portions;
+    });
+  });
+  panel.querySelector('button').addEventListener('click', () => update(() => {
+    entries[meal] = !entries[meal];
+  }));
+  panel.querySelector('.balance-check').addEventListener('click', () => {
+    refreshDay();
+    panel.dataset.balanceDay = day;
+    renderBalance(panel);
+  });
+  mealList.append(panel);
+}
+
+function renderBalance(panel) {
+  const result = panel.querySelector('.balance-result');
+  const foods = entries.foods[panel.dataset.meal] || [];
+  let message = '';
+  if (panel.dataset.balanceDay === day) {
+    const missing = groups.filter(group => !foods.some(food => food.startsWith(group + ': ')));
+    if (!foods.length) {
+      message = 'Select the foods you ate to check this meal.';
+    } else if (missing.length) {
+      message = 'Consider adding: ' + missing.map(group => group.toLowerCase()).join(', ') + '.';
+    } else {
+      message = '✓ All three food groups are included. Use the plate guide below to compare portions.';
+    }
+  }
+  if (message !== result.textContent) result.textContent = message;
+}
+
+function render() {
+  const dailyNutrition = {calories:0, protein:0};
+  for (const panel of mealList.children) {
+    const meal = panel.dataset.meal;
+    const foods = entries.foods[meal] || [];
+    const estimate = {calories:0, protein:0};
+    const portions = entries.portions?.[meal] || {};
+    addNutrition(estimate, foods, portions);
+    const nutritionLine = 'Meal estimate · ' + Math.round(estimate.calories) + ' kcal · ' + proteinLabel(estimate.protein) + ' protein';
+    const nutritionStatus = panel.querySelector('.meal-nutrition');
+    if (nutritionStatus.textContent !== nutritionLine) nutritionStatus.textContent = nutritionLine;
+    if (entries[meal]) {
+      dailyNutrition.calories += estimate.calories;
+      dailyNutrition.protein += estimate.protein;
+    }
+    for (const input of panel.querySelectorAll('input')) {
+      input.checked = foods.includes(input.value);
+      const portion = input.closest('.food-choice').querySelector('.portion');
+      if (portion) {
+        portion.hidden = !input.checked;
+        portion.querySelector('select').value = String(portions[input.value] || 1);
+      }
+    }
+    const status = entries[meal] ? '✓ Logged' : 'Not logged';
+    panel.querySelector('span').textContent = '· ' + status + (foods.length ? ' · ' + foods.length + ' selected' : '');
+    const button = panel.querySelector('button');
+    button.textContent = entries[meal] ? 'Undo ' + meal + ' log' : 'Log ' + meal;
+    button.classList.toggle('logged', Boolean(entries[meal]));
+    renderBalance(panel);
+  }
+  const totals = new Map();
+  for (const kind of entries.drinks) totals.set(kind, (totals.get(kind) || 0) + 1);
+  const breakdown = select('breakdown');
+  breakdown.replaceChildren();
+  for (const [kind, total] of totals) {
+    const item = document.createElement('li');
+    item.textContent = kind + ' · ' + total;
+    breakdown.append(item);
+  }
+  const total = entries.drinks.length;
+  select('count').textContent = total + (total === 1 ? ' glass logged' : ' glasses logged');
+  remove.disabled = total === 0;
+  const logged = Object.keys(menu).filter(name => entries[name.toLowerCase()]).length;
+  select('meal-total').textContent = logged + ' of ' + Object.keys(menu).length;
+  select('drink-total').textContent = total;
+  select('calorie-total').textContent = Math.round(dailyNutrition.calories) + ' kcal';
+  select('protein-total').textContent = proteinLabel(dailyNutrition.protein);
+  select('meal-progress').value = logged;
+  const drinkProgress = select('drink-progress');
+  drinkProgress.hidden = !drinkGoal;
+  drinkProgress.max = drinkGoal || 1;
+  drinkProgress.value = Math.min(total, drinkGoal);
+  showGoal('meal-goal-status', logged, Object.keys(menu).length, 'meals');
+  const celebration = select('meal-celebration');
+  const message = logged === Object.keys(menu).length ? '🎉 Well done! You logged all three meals.' : '';
+  if (celebration.textContent !== message) celebration.textContent = message;
+  showGoal('drink-goal-status', total, drinkGoal, drinkGoal === 1 ? 'glass' : 'glasses');
+}
+
+function refreshDay() {
+  const now = new Date();
+  const today = now.toLocaleDateString('sv-SE');
+  const date = selectedDate || today;
+  const picker = select('log-date');
+  picker.max = today;
+  if (picker.value !== date) picker.value = date;
+  const key = 'meals-water:' + date;
+  if (key === day) return;
+  day = key;
+  select('date').textContent = new Date(date + 'T12:00:00').toLocaleDateString(undefined, {dateStyle:'full'});
+  select('storage').textContent = 'No saved entries for this date yet.';
+  entries = {foods:{}, drinks:[]};
+  try {
+    const saved = JSON.parse(localStorage.getItem(day));
+    if (saved) {
+      select('storage').textContent = 'Saved entries loaded for this date.';
+      const previousWater = Number.isSafeInteger(saved.water) ? Math.max(0, Math.min(saved.water, 1000)) : 0;
+      entries = {...saved, foods:saved.foods || {}, drinks:saved.drinks || Array(previousWater).fill('Plain water')};
+    }
+  } catch {
+    select('storage').textContent = 'This browser could not load saved entries.';
+  }
+  render();
+}
+function saveDay() {
+  try {
+    localStorage.setItem(day, JSON.stringify(entries));
+    select('storage').textContent = 'Saved for ' + select('date').textContent + '.';
+
+  } catch {
+    select('storage').textContent = 'Entries could not be saved. Keep this page open to see them.';
+  }
+}
+function update(change) {
+  refreshDay();
+  change();
+  saveDay();
+  render();
+}
+select('log-date').addEventListener('change', event => {
+  const date = event.target.value;
+  if (date && event.target.validity.valid) selectedDate = date;
+  refreshDay();
+});
+select('go-today').addEventListener('click', () => {
+  selectedDate = '';
+  refreshDay();
+});
+select('save-day').addEventListener('click', () => {
+  refreshDay();
+  saveDay();
+});
+select('goal-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const target = select('drink-goal').valueAsNumber;
+  if (!Number.isSafeInteger(target) || target < 1) return;
+  drinkGoal = target;
+  refreshDay();
+  try {
+    localStorage.setItem('meals-water:drink-goal', String(drinkGoal));
+    select('storage').textContent = 'Drink goal saved in this browser.';
+  } catch {
+    select('storage').textContent = 'The drink goal could not be saved. Keep this page open to use it.';
+  }
+  render();
+});
+select('add').addEventListener('click', () => update(() => { entries.drinks.push(drink.value); }));
+remove.addEventListener('click', () => update(() => { entries.drinks.pop(); }));
+
+const nameKey = 'meals-water:name';
+function showName(name) {
+  select('tracker-name').value = name;
+  select('log-name').textContent = name ? 'Tracker for ' + name : '';
+  select('log-name').hidden = !name;
+}
+refreshDay();
+try {
+  showName(localStorage.getItem(nameKey) || '');
+} catch {
+  select('name-status').textContent = 'This browser could not load the saved name.';
+}
+select('name-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const name = select('tracker-name').value.trim();
+  showName(name);
+  try {
+    if (name) localStorage.setItem(nameKey, name);
+    else localStorage.removeItem(nameKey);
+    select('name-status').textContent = name ? 'Name saved in this browser.' : 'Name removed.';
+  } catch {
+    select('name-status').textContent = 'The name change could not be saved in this browser.';
+  }
+});
+document.addEventListener('visibilitychange', refreshDay);
+setInterval(refreshDay, 15000);
+
+const reminderTypes = {
+  breakfast:'Breakfast', lunch:'Lunch', dinner:'Dinner', water:'Water break'
+};
+const reminderKey = 'meals-water:reminders';
+const reminderStatus = select('reminder-status');
+const reminderAlert = select('reminder-alert');
+const dismissedButton = select('dismiss-reminder');
+let reminders = {};
+let reminderAudio;
+let firedDate = '';
+const firedReminders = new Set();
+try {
+  reminders = JSON.parse(localStorage.getItem(reminderKey)) || {};
+  for (const kind of Object.keys(reminderTypes)) select('remind-' + kind).value = reminders[kind] || '';
+} catch {
+  reminderStatus.textContent = 'Saved reminders could not be loaded.';
+}
+
+function reminderBeep() {
+  if (reminderAudio?.state !== 'running') return false;
+  for (const delay of [0, 0.32]) {
+    const oscillator = reminderAudio.createOscillator();
+    const gain = reminderAudio.createGain();
+    const start = reminderAudio.currentTime + delay;
+    oscillator.frequency.value = 660;
+    gain.gain.setValueAtTime(0.001, start);
+    gain.gain.exponentialRampToValueAtTime(0.2, start + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
+    oscillator.connect(gain);
+    gain.connect(reminderAudio.destination);
+    oscillator.start(start);
+    oscillator.stop(start + 0.25);
+  }
+  return true;
+}
+
+select('test-reminder').addEventListener('click', async () => {
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    reminderAudio ??= new Audio();
+    await reminderAudio.resume();
+    reminderStatus.textContent = reminderBeep()
+      ? 'Test beep played. Sound is enabled for this open page.'
+      : 'Sound is unavailable. Reminders will still appear on the page.';
+  } catch {
+    reminderStatus.textContent = 'Sound is unavailable. Reminders will still appear on the page.';
+  }
+});
+
+function checkReminders(now = new Date()) {
+  const date = now.toLocaleDateString('sv-SE');
+  if (date !== firedDate) {
+    firedDate = date;
+    firedReminders.clear();
+  }
+  const time = [now.getHours(), now.getMinutes()].map(part => String(part).padStart(2, '0')).join(':');
+  const due = Object.keys(reminderTypes).filter(kind => reminders[kind] === time && !firedReminders.has(kind + time));
+  if (!due.length) return;
+  for (const kind of due) firedReminders.add(kind + time);
+  reminderAlert.textContent = 'Reminder · ' + due.map(kind => reminderTypes[kind]).join(' and ');
+  select('reminder-banner').hidden = false;
+  reminderBeep();
+}
+
+select('reminder-form').addEventListener('submit', event => {
+  event.preventDefault();
+  reminders = Object.fromEntries(Object.keys(reminderTypes).map(kind => [kind, select('remind-' + kind).value]));
+  try {
+    localStorage.setItem(reminderKey, JSON.stringify(reminders));
+    reminderStatus.textContent = 'Reminders saved. Clear a time and save to turn that reminder off.';
+  } catch {
+    reminderStatus.textContent = 'Reminders are set for this session. This browser could not save them.';
+  }
+  checkReminders();
+});
+dismissedButton.addEventListener('click', () => {
+  reminderAlert.textContent = '';
+  select('reminder-banner').hidden = true;
+});
+setInterval(checkReminders, 5000);
+</script>
+</body>
+</html>
